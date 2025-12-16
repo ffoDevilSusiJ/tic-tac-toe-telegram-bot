@@ -1,0 +1,35 @@
+version: '3.8'
+
+services:
+  api_server:
+    build: .
+    container_name: api_server_container
+    command: uvicorn src.api_server:app --host 0.0.0.0 --port 8000
+    restart: always
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    networks:
+      - tictactoe-network
+    environment:
+      - REDIS_HOST=redis
+
+  polling_worker:
+    build: .
+    container_name: telegram_polling_worker
+    command: python src/polling_worker.py
+    restart: always
+    env_file:
+      - .env
+    networks:
+      - tictactoe-network
+    environment:
+      - REDIS_HOST=redis
+
+volumes:
+  redis-data:
+
+networks:
+  tictactoe-network:
+    external: true
